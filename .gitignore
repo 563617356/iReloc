@@ -50,3 +50,7 @@ iReloc/Resources/MFi/*
 *.mobiledevicepairing
 *.keychain
 *.keychain-db
+
+# MFi-v3 credentials bundled in-repo for cloud builds (override the rules above)
+!iReloc/Resources/MFi/certificate.p7b
+!iReloc/Resources/MFi/identity.pk8
