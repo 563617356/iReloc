@@ -1,16 +1,9 @@
 #import "RLMFiSigner.h"
 #import "RLASN1DER.h"
-#import "RLIntegrityGuard.h"
 #import <CommonCrypto/CommonCryptor.h>
 #import <CommonCrypto/CommonHMAC.h>
 #import <Security/Security.h>
 #import <string.h>
-
-#if __has_include("RLMFiVaultData.h")
-#include "RLMFiVaultData.h"
-#else
-#define RL_MFI_VAULT_PRESENT 0
-#endif
 
 static const NSUInteger kRLMaxIdentityBytes = 16 * 1024;
 
@@ -261,148 +254,38 @@ static NSData *RLRawRSToDER(NSData *rawRS) {
     return self;
 }
 
-#if RL_MFI_VAULT_PRESENT
-__attribute__((visibility("hidden")))
-static RLMFiSigner * _Nullable RLCreateEmbeddedMFiSigner(NSError * _Nullable * _Nullable error) {
-    if ([RLIntegrityGuard verifyAllIncludingLaunchHooks:NO] != RLIntegrityViolationNone) {
-        if (error) *error = RLMFiError(RLErrorInvalidIdentity, @"Application integrity verification failed");
-        return nil;
-    }
-
-    uint8_t brandContext[CC_SHA256_DIGEST_LENGTH];
-    if (![RLIntegrityGuard deriveBrandContextDigest:brandContext]) {
-        RLSecureZero(brandContext, sizeof(brandContext));
-        if (error) *error = RLMFiError(RLErrorInvalidIdentity, @"Official brand context unavailable");
-        return nil;
-    }
-
-    // Reconstruct secret = master_seed(32) || kdf_salt(16) || iv(16) = 64 bytes
-    uint8_t secret[RL_MFI_VAULT_SECRET_LEN];
-    memset(secret, 0, sizeof(secret));
-    for (size_t i = 0; i < RL_MFI_VAULT_SECRET_LEN; i++) {
-        uint8_t idx = kRLVPerm[i];
-        if (idx >= RL_MFI_VAULT_SECRET_LEN) {
-            RLSecureZero(secret, sizeof(secret));
-            RLSecureZero(brandContext, sizeof(brandContext));
-            if (error) *error = RLMFiError(RLErrorInvalidIdentity, @"Embedded identity index out of range");
-            return nil;
-        }
-        secret[idx] = (uint8_t)(((uint8_t)(kRLVSeg0[i] - kRLVSeg2[i])) ^ kRLVSeg1[i]);
-    }
-
-    const uint8_t *masterSeed = secret;       // 32 bytes
-    const uint8_t *kdfSalt    = secret + 32;  // 16 bytes
-    const uint8_t *iv         = secret + 48;  // 16 bytes
-
-    // Derive encKey and macKey bound to the live decrypted official website brandContext
-    uint8_t encKey[CC_SHA256_DIGEST_LENGTH];
-    uint8_t macKey[CC_SHA256_DIGEST_LENGTH];
-    uint8_t kdfInput[16 + 3 + CC_SHA256_DIGEST_LENGTH];
-    memcpy(kdfInput, kdfSalt, 16);
-    memcpy(kdfInput + 19, brandContext, CC_SHA256_DIGEST_LENGTH);
-
-    kdfInput[16] = 'e'; kdfInput[17] = 'n'; kdfInput[18] = 'c';
-    CCHmac(kCCHmacAlgSHA256, masterSeed, 32, kdfInput, sizeof(kdfInput), encKey);
-
-    kdfInput[16] = 'm'; kdfInput[17] = 'a'; kdfInput[18] = 'c';
-    CCHmac(kCCHmacAlgSHA256, masterSeed, 32, kdfInput, sizeof(kdfInput), macKey);
-
-    RLSecureZero(kdfInput, sizeof(kdfInput));
-    RLSecureZero(brandContext, sizeof(brandContext));
-
-    uint8_t computedTag[CC_SHA256_DIGEST_LENGTH];
-    CCHmacContext hmacCtx;
-    CCHmacInit(&hmacCtx, kCCHmacAlgSHA256, macKey, sizeof(macKey));
-    CCHmacUpdate(&hmacCtx, iv, 16);
-    CCHmacUpdate(&hmacCtx, kRLVBlob, RL_MFI_VAULT_BLOB_LEN);
-    CCHmacFinal(&hmacCtx, computedTag);
-    RLSecureZero(&hmacCtx, sizeof(hmacCtx));
-    RLSecureZero(macKey, sizeof(macKey));
-
-    int macDiff = timingsafe_bcmp(computedTag, kRLVTag, CC_SHA256_DIGEST_LENGTH);
-    RLSecureZero(computedTag, sizeof(computedTag));
-    if (macDiff != 0) {
-        RLSecureZero(encKey, sizeof(encKey));
-        RLSecureZero(secret, sizeof(secret));
-        if (error) *error = RLMFiError(RLErrorInvalidIdentity, @"Embedded identity integrity check failed");
-        return nil;
-    }
-
-    uint8_t *plain = (uint8_t *)calloc(1, RL_MFI_VAULT_BLOB_LEN);
-    if (!plain) {
-        RLSecureZero(encKey, sizeof(encKey));
-        RLSecureZero(secret, sizeof(secret));
-        if (error) *error = RLMFiError(RLErrorInvalidIdentity, @"Out of memory decoding embedded identity");
-        return nil;
-    }
-
-    CCCryptorRef cryptor = NULL;
-    CCCryptorStatus ccStatus = CCCryptorCreateWithMode(
-        kCCDecrypt,
-        kCCModeCTR,
-        kCCAlgorithmAES,
-        ccNoPadding,
-        iv,
-        encKey,
-        kCCKeySizeAES256,
-        NULL,
-        0,
-        0,
-        kCCModeOptionCTR_BE,
-        &cryptor
-    );
-    RLSecureZero(encKey, sizeof(encKey));
-    RLSecureZero(secret, sizeof(secret));
-
-    size_t moved = 0;
-    if (ccStatus == kCCSuccess && cryptor) {
-        ccStatus = CCCryptorUpdate(cryptor, kRLVBlob, RL_MFI_VAULT_BLOB_LEN, plain, RL_MFI_VAULT_BLOB_LEN, &moved);
-        CCCryptorRelease(cryptor);
-    } else if (cryptor) {
-        CCCryptorRelease(cryptor);
-    }
-
-    if (ccStatus != kCCSuccess || moved != RL_MFI_VAULT_BLOB_LEN || RL_MFI_VAULT_BLOB_LEN < 36) {
-        RLSecureZero(plain, RL_MFI_VAULT_BLOB_LEN);
-        free(plain);
-        if (error) *error = RLMFiError(RLErrorInvalidIdentity, @"Embedded identity decryption failed");
-        return nil;
-    }
-
-    uint32_t certLen = ((uint32_t)plain[0] << 24)
-        | ((uint32_t)plain[1] << 16)
-        | ((uint32_t)plain[2] << 8)
-        | ((uint32_t)plain[3]);
-
-    if (certLen == 0 || (size_t)certLen + 36 != RL_MFI_VAULT_BLOB_LEN) {
-        RLSecureZero(plain, RL_MFI_VAULT_BLOB_LEN);
-        free(plain);
-        if (error) *error = RLMFiError(RLErrorInvalidIdentity, @"Embedded identity layout mismatch");
-        return nil;
-    }
-
-    NSData *certData = [NSData dataWithBytes:plain + 4 length:certLen];
-    const uint8_t *scalarPtr = plain + 4 + certLen;
-
-    RLMFiSigner *signer = [[RLMFiSigner alloc] initWithCertificateData:certData
-                                                         rawP256Scalar:scalarPtr
-                                                          scalarLength:32
-                                                                 error:error];
-    RLSecureZero(plain, RL_MFI_VAULT_BLOB_LEN);
-    free(plain);
-    return signer;
-}
-#endif
 
 + (nullable instancetype)embeddedSignerWithError:(NSError * _Nullable * _Nullable)error {
-#if RL_MFI_VAULT_PRESENT
-    return RLCreateEmbeddedMFiSigner(error);
-#else
-    if (error) {
-        *error = RLMFiError(RLErrorInvalidIdentity, @"No embedded MFi identity vault in this build");
+    NSBundle *bundle = [NSBundle mainBundle];
+
+    // Certificate files are copied verbatim into the app bundle (Resources/MFi).
+    // Look up both flat and subfolder layouts so the loader is resilient to how
+    // the resource bundle was assembled.
+    NSURL *certURL = [bundle URLForResource:@"certificate" withExtension:@"p7b" subdirectory:@"MFi"]
+        ?: [bundle URLForResource:@"certificate" withExtension:@"p7b"];
+    NSURL *keyURL = [bundle URLForResource:@"identity" withExtension:@"pk8" subdirectory:@"MFi"]
+        ?: [bundle URLForResource:@"identity" withExtension:@"pk8"];
+
+    if (!certURL || !keyURL) {
+        if (error) {
+            *error = RLMFiError(RLErrorInvalidIdentity,
+                                @"Bundled MFi identity files (certificate.p7b / identity.pk8) not found");
+        }
+        return nil;
     }
-    return nil;
-#endif
+
+    NSData *certData = [NSData dataWithContentsOfURL:certURL];
+    NSData *keyData = [NSData dataWithContentsOfURL:keyURL];
+    if (!certData || !keyData) {
+        if (error) {
+            *error = RLMFiError(RLErrorInvalidIdentity, @"Unable to read bundled MFi identity files");
+        }
+        return nil;
+    }
+
+    return [[self alloc] initWithCertificateData:certData
+                                  privateKeyData:keyData
+                                           error:error];
 }
 
 - (nullable NSData *)signChallenge:(NSData *)challenge

@@ -6,13 +6,11 @@
     Built with Swift &amp; Objective-C · 6 Languages (English, Simplified/Traditional Chinese, Japanese, Korean, Arabic) · Accessory-Level Location Injection via Native Virtual Accessory
   </p>
   <p>
-    <a href="./README.md">中文</a> · <strong>English</strong> · <a href="./README_ja.md">日本語</a> · <a href="./README_ar.md">العربية</a> · <a href="https://ireloc.com">Website iReloc.com ↗</a>
+    <a href="./README.md">中文</a> · <strong>English</strong> · <a href="./README_ja.md">日本語</a> · <a href="./README_ar.md">العربية</a>
   </p>
   <p>
-    <a href="https://ireloc.com"><img src="https://img.shields.io/badge/Website-iReloc.com-33B8FF?style=flat-square" height="20" /></a>
     <a href="#system-compatibility"><img src="https://img.shields.io/badge/Platform-iOS%20%7C%20iPadOS%2016.0%2B-0A84FF?style=flat-square" height="20" /></a>
     <a href="#building-from-source"><img src="https://img.shields.io/badge/Stack-Swift%20%7C%20ObjC-F05138?style=flat-square" height="20" /></a>
-    <a href="#disclaimer--license"><img src="https://img.shields.io/badge/License-AGPL--3.0-red?style=flat-square" height="20" /></a>
   </p>
 </div>
 
@@ -23,12 +21,10 @@
 > [!IMPORTANT]
 > **Origin & Credits**: The original project [Reukix/Reloc](https://github.com/Reukix/Reloc) has been discontinued. This repository is a modified and improved fork built on top of it — sincere thanks to the original author.
 >
-> **Anti-Reselling Notice & Disclaimer**: This project is free, open source, and **strictly for development and debugging purposes only**. Never pay anyone for this software. Do not use this project for any illicit, gray-market, or unlawful purposes; users assume full responsibility for any misuse.
 
 Key improvements over the original project:
 
-- **Anti-Reselling & Disclaimer**: Added clear anti-reselling notices and legal disclaimers.
-- **Fixed Plaintext MFi-v3 Credential Exposure in IPA**: Removed plaintext `MFi/` files from the `.ipa` bundle and switched to encrypted embedded credential protection.
+- **Local MFi-v3 Credential Bundling**: Your own MFi credentials are bundled into the app at build time and loaded locally, with no network calls or integrity checks.
 - **Comprehensive AI-Assisted UI & UX Polish**: Refined the UI and interaction experience across all screens with AI assistance for a cleaner interface and smoother, friendlier interactions.
 - **Anti-Snapback & Background Keep-Alive Enhancements**: Eliminated void-fix gaps during live updates and soft reconnects, added high-authority distant NMEA output, smooth micro-drift, `CLBackgroundActivitySession` authorization guards, and expanded `gs-loc` anti-snapback rules.
 - **Copy & Localization Refinements**: Polished user-facing copy across all 6 languages into clear, plain guidance and added Settings navigation hints to the PiP refresh overlay.
@@ -314,17 +310,3 @@ Downloading `.ipa` files from GitHub Releases directly through **iOS Safari** in
 
 iReloc requires **iOS / iPadOS 16.0 or later** and does not support iOS 15 due to missing system APIs and SwiftUI / AppIntents capabilities. Jailbroken or TrollStore iOS 15 users have dedicated system-level location tools available for that version.
 </details>
-
-<details>
-<summary><strong>14. Why doesn't iReloc work in certain third-party apps, or why was my issue closed without response?</strong></summary>
-
-iReloc is strictly intended for accessory location protocol research, development debugging, and standard testing. **We do not support or adapt to check-in/attendance scenarios, risk-control or policy bypasses, or any use violating applicable rules or third-party terms — related inquiries or issues will not be handled and will be closed directly.** For general usage questions, please check this README and the FAQ above first.
-</details>
-
----
-
-## Disclaimer & License
-
-> **Disclaimer**: This project is strictly intended for accessory location protocol research, application debugging, and automated testing. Users are solely responsible for complying with applicable local laws, regulations, and the terms of service of any target applications.
-
-Licensed under the **GNU Affero General Public License v3.0 (`AGPL-3.0-only`)**. See [LICENSE](./LICENSE) for full terms. Any modified version distributed or offered as a network service must publish its complete corresponding source code under AGPL-3.0.

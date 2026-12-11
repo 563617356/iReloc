@@ -31,9 +31,7 @@ struct iRelocApp: App {
 
 struct ContentView: View {
     @ObservedObject var viewModel: iRelocViewModel
-    @ObservedObject private var updateChecker = AppUpdateChecker.shared
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.openURL) private var openURL
 
     var body: some View {
         MapPickerView(viewModel: viewModel)
@@ -41,23 +39,12 @@ struct ContentView: View {
                 viewModel.processPendingInboxFiles()
             }
             .task {
-                await updateChecker.checkOnLaunchIfNeeded()
-                try? await Task.sleep(nanoseconds: 4_500_000_000)
-                viewModel.refreshIntegrityState(requireLaunchHooks: true)
+                viewModel.processPendingInboxFiles()
             }
         .irelocOnChange(of: scenePhase) { phase in
             if phase == .active {
                 viewModel.processPendingInboxFiles()
             }
-        }
-        .sheet(item: $updateChecker.mandatoryRelease) { release in
-            ReleaseUpdateSheet(
-                currentVersion: AppUpdateChecker.currentAppVersion,
-                release: release,
-                onDownload: { url in
-                    openURL(url)
-                }
-            )
         }
         .alert(L10n.tr("common.alert.title"), isPresented: Binding(
             get: { viewModel.alertMessage != nil },

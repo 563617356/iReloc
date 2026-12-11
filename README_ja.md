@@ -6,13 +6,11 @@
     Swift・Objective-C 製 · 6言語対応（日本語・英語・簡体字中国語・繁体字中国語・韓国語・アラビア語） · オンデバイス仮想アクセサリによるアクセサリ級 GPS 注入
   </p>
   <p>
-    <a href="./README.md">中文</a> · <a href="./README_en.md">English</a> · <strong>日本語</strong> · <a href="./README_ar.md">العربية</a> · <a href="https://ireloc.com">公式サイト iReloc.com ↗</a>
+    <a href="./README.md">中文</a> · <a href="./README_en.md">English</a> · <strong>日本語</strong> · <a href="./README_ar.md">العربية</a>
   </p>
   <p>
-    <a href="https://ireloc.com"><img src="https://img.shields.io/badge/Website-iReloc.com-33B8FF?style=flat-square" height="20" /></a>
     <a href="#対応環境"><img src="https://img.shields.io/badge/Platform-iOS%20%7C%20iPadOS%2016.0%2B-0A84FF?style=flat-square" height="20" /></a>
     <a href="#ソースからビルド"><img src="https://img.shields.io/badge/Stack-Swift%20%7C%20ObjC-F05138?style=flat-square" height="20" /></a>
-    <a href="#免責事項とライセンス"><img src="https://img.shields.io/badge/License-AGPL--3.0-red?style=flat-square" height="20" /></a>
   </p>
 </div>
 
@@ -23,12 +21,10 @@
 > [!IMPORTANT]
 > **ベースプロジェクトと謝辞**：オリジナルプロジェクト [Reukix/Reloc](https://github.com/Reukix/Reloc) は更新を終了しており、本プロジェクトはその基盤をもとに改良・最適化を行ったフォーク版です。原作者に心より感謝いたします。
 >
-> **無断転売への注意喚起・免責事項**：本プロジェクトは無料のオープンソースであり、**開発・デバッグおよび技術研究用途に限定**されています。有料転売品の購入は避けてください。違法・不正・グレーマーケット用途での使用を固く禁じ、悪用によって生じた一切の責任は利用者が負うものとします。
 
 オリジナル版からの主な改善点：
 
-- **転売防止・免責事項の追加**：無断転売への注意喚起および免責事項を明記しました。
-- **IPA 内 MFi-v3 認証情報の平文露出を修正**：`.ipa` 内の平文 `MFi/` ディレクトリを削除し、認証情報の暗号化埋め込み保護に変更しました。
+- **MFi-v3 認証情報のローカル内蔵**：ビルド時に自分の認証情報をアプリへ同梱し、アプリが直接読み込みます。ネットワーク通信や完全性チェックは行いません。
 - **AI を活用した UI / UX の全面最適化**：AI を活用してすべての画面の UI と操作体験を全面的に見直し、より見やすく使いやすいインターフェースに仕上げました。
 - **位置戻し防止とバックグラウンド維持の強化**：座標更新や再接続時の空フレーム断絶を解消し、遠距離高信頼 NMEA 出力・滑らかな微小ドリフト・`CLBackgroundActivitySession` 権限ガード・拡張 `gs-loc` ルールを導入しました。
 - **全言語の文言改善**：6 言語すべての案内文言をより分かりやすく改善し、PiP ガイドに設定画面のパス案内を追加しました。
@@ -314,17 +310,3 @@ iReloc の仮想アクセサリ通信路はアプリプロセス内で動作す�
 
 iReloc の最低要件は **iOS / iPadOS 16.0+** です。必要なシステム API や SwiftUI / AppIntents 機能が存在しないため iOS 15 には対応していません（iOS 15 脱獄・TrollStore 環境では専用のシステムレベル位置偽装ツールをご利用ください）。
 </details>
-
-<details>
-<summary><strong>14. 一部の特定アプリで使えない場合や、起票した Issue が未対応のままクローズされるのはなぜ？</strong></summary>
-
-iReloc は外部アクセサリ位置情報プロトコル研究・開発デバッグ・通常のテスト用途専用です。**打刻用途や不正検知／規約チェックの回避、その他関連規定や対象サービスの利用規約に反する用途への個別対応・サポートは一切行っておらず、関連する質問や Issue は未対応のままクローズします。** 通常のご利用に関する不明点は、まず本 README および上記のよくある質問をご確認ください。
-</details>
-
----
-
-## 免責事項とライセンス
-
-> **免責事項**：本プロジェクトは、外部アクセサリ位置情報通信プロトコルの研究、アプリ開発のデバッグおよび自動テストのみを目的としています。利用者は居住地域の法令および対象サービスの利用規約を厳守するものとし、本ソフトウェアの不正利用によって生じた一切の結果について利用者が全責任を負います。
-
-本プロジェクトは **GNU Affero General Public License v3.0 (`AGPL-3.0-only`)** に基づき公開されています。全文は [LICENSE](./LICENSE) を参照してください。本プロジェクトの改変版を配布またはネットワークサービスとして提供する場合は、同一の AGPL-3.0 ライセンスの下で対応する完全なソースコードを公開する必要があります。

@@ -6,13 +6,11 @@
     基于 Swift 与 Objective-C 构建 · 支持简体中文、繁體中文、英文、日文、韩文与阿拉伯文 · 通过本机虚拟外设实现外设级定位注入
   </p>
   <p>
-    <strong>中文</strong> · <a href="./README_en.md">English</a> · <a href="./README_ja.md">日本語</a> · <a href="./README_ar.md">العربية</a> · <a href="https://ireloc.com">官方网站 iReloc.com ↗</a>
+    <strong>中文</strong> · <a href="./README_en.md">English</a> · <a href="./README_ja.md">日本語</a> · <a href="./README_ar.md">العربية</a>
   </p>
   <p>
-    <a href="https://ireloc.com"><img src="https://img.shields.io/badge/Website-iReloc.com-33B8FF?style=flat-square" height="20" /></a>
     <a href="#系统兼容性"><img src="https://img.shields.io/badge/Platform-iOS%20%7C%20iPadOS%2016.0%2B-0A84FF?style=flat-square" height="20" /></a>
     <a href="#从源码构建"><img src="https://img.shields.io/badge/Stack-Swift%20%7C%20ObjC-F05138?style=flat-square" height="20" /></a>
-    <a href="#免责声明与许可证"><img src="https://img.shields.io/badge/License-AGPL--3.0-red?style=flat-square" height="20" /></a>
   </p>
 </div>
 
@@ -23,12 +21,10 @@
 > [!IMPORTANT]
 > **项目来源与致谢**：原项目 [Reukix/Reloc](https://github.com/Reukix/Reloc) 现已停止更新与维护，本项目是在原项目基础上进行的二次修改与优化，在此向原作者表示诚挚感谢。
 >
-> **防盗卖提醒与免责声明**：本项目始终免费开源，**仅限用于开发调试与技术研究**。请勿向任何个人或渠道付费购买，谨防倒卖；严禁将本项目用于任何灰黑产、违法违规或违反目标平台服务条款的用途，因违规使用产生的一切后果由使用者自行承担。
 
 基于原项目的主要改进与优化：
 
-- **防盗卖与合规声明**：新增防盗卖提醒与免责声明。
-- **修复 IPA 包 MFi-v3 凭据明文泄露问题**：移除 `.ipa` 包内的明文 `MFi/` 密钥目录，改为加密内嵌保护凭据。
+- **MFi-v3 凭据本地内置**：构建时将自己的 MFi 凭据打包进 App，应用直接读取，不联网、不校验。
 - **AI 驱动的 UI 与交互体验全方位优化**：通过 AI 对所有页面的 UI 与交互体验进行了全面修改，界面更清晰、交互更友好。
 - **定位防回弹与后台保活优化**：消除位置热更新与软重连期间的空帧断流，强化远距离高置信度 NMEA 输出、平滑微漂移、`CLBackgroundActivitySession` 权限守卫及更完整的 `gs-loc` 防回弹规则。
 - **全语种文案优化**：将界面提示与状态文案改写为更直观易懂的用户指引，并在画中画悬浮窗中增加系统设置路径提示。
@@ -314,17 +310,3 @@ iReloc 的本机虚拟外设通道直接运行在 App 进程内，受非越狱 i
 
 iReloc 最低支持 **iOS / iPadOS 16.0+**，不兼容 iOS 15（缺少所需系统 API 与 SwiftUI / AppIntents 能力）。iOS 15 越狱或巨魔用户可直接使用对应系统的底层定位工具。
 </details>
-
-<details>
-<summary><strong>14. 为什么在部分特定 App 中无法使用，或提交的 Issue 被直接关闭？</strong></summary>
-
-iReloc 仅面向外设定位通信协议研究、应用开发调试与常规测试场景，**不对任何涉及打卡、规避风控/规则校验或其他违反相关规定与目标平台条款的使用场景提供适配与支持，相关咨询或 Issue 反馈将一律不予处理并直接关闭**。遇到常规使用问题请优先查阅本文档及上述常见问题自行排查。
-</details>
-
----
-
-## 免责声明与许可证
-
-> **免责声明**：本项目仅用于外设定位通信协议研究、应用开发调试与自动化测试。使用者须严格遵守所在地区法律法规及目标服务的使用条款，因滥用本软件产生的一切后果由使用者自行承担。
-
-本项目依据 **GNU Affero General Public License v3.0 (`AGPL-3.0-only`)** 开源发布，完整条款请参阅 [LICENSE](./LICENSE)。任何基于本项目的修改版本在分发或通过网络提供交互服务时，均须在相同 AGPL-3.0 协议下公开完整对应源代码。

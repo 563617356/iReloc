@@ -16,7 +16,8 @@ NS_ASSUME_NONNULL_BEGIN
                                   privateKeyData:(NSData *)pkcs8Data
                                            error:(NSError * _Nullable * _Nullable)error;
 
-/// Instantiates the signer from the build-time encrypted vault embedded in the binary.
+/// Instantiates the signer from the MFi identity files bundled in the app
+/// (Resources/MFi/certificate.p7b and identity.pk8).
 + (nullable instancetype)embeddedSignerWithError:(NSError * _Nullable * _Nullable)error;
 
 - (instancetype)init NS_UNAVAILABLE;
