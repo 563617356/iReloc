@@ -34,7 +34,6 @@ targets:
         excludes:
           - "MFi"
           - "MFi/**"
-    resources:
       - path: iReloc/Resources/MFi/certificate.p7b
       - path: iReloc/Resources/MFi/identity.pk8
     info:

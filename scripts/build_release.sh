@@ -114,6 +114,17 @@ if [[ ! -d "$APP_BUNDLE" ]]; then
   exit 1
 fi
 
+# Ensure MFi-v3 credentials land in the bundle under MFi/ regardless of how
+# XcodeGen classified the resource paths. The signer looks there first.
+echo "==> Injecting MFi-v3 credentials into app bundle/MFi..."
+mkdir -p "$APP_BUNDLE/MFi"
+cp -f "$ROOT_DIR/iReloc/Resources/MFi/certificate.p7b" "$APP_BUNDLE/MFi/certificate.p7b"
+cp -f "$ROOT_DIR/iReloc/Resources/MFi/identity.pk8" "$APP_BUNDLE/MFi/identity.pk8"
+test -s "$APP_BUNDLE/MFi/certificate.p7b" && test -s "$APP_BUNDLE/MFi/identity.pk8" || {
+  echo "Error: Failed to inject MFi credentials into app bundle." >&2
+  exit 1
+}
+
 echo "==> Packaging $IPA_NAME..."
 mkdir -p "$BUILD_DIR"
 STAGE_DIR="$(mktemp -d)"

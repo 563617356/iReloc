@@ -3,6 +3,7 @@ import UIKit
 
 struct ConfigurationView: View {
     @ObservedObject var viewModel: iRelocViewModel
+    @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
     @State private var copiedPrefsURL = false
     @State private var showProxyRulesSheet = false
